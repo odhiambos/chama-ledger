@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mwashumbe 1 — Financial Ledger & Members ID Payment</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .card-accent-green { border-left: 4px solid #16a34a; }
+    .card-accent-pink  { border-left: 4px solid #db2777; }
+    .card-accent-blue  { border-left: 4px solid #0284c7; }
+    .card-accent-amber { border-left: 4px solid #d97706; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-gradient-to-r from-[#0b4ea2] via-[#0d6efd] to-[#0b7a4b] text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-inner shrink-0">
+          <svg class="w-6 h-6 text-[#0d6efd]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9" stroke="#16a34a" />
+            <circle cx="9" cy="10" r="1" fill="#0d6efd" stroke="none" />
+            <circle cx="15" cy="10" r="1" fill="#0d6efd" stroke="none" />
+            <path d="M8.5 14.5c1 1.5 6 1.5 7 0" stroke="#0d6efd" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight truncate">Mwashumbe 1</h1>
+          <p id="roleSubtitle" class="text-xs text-blue-100 font-medium truncate">Public Viewer • Read-Only Records</p>
+        </div>
+      </div>
+
+      <!-- Header Actions -->
+      <div id="viewerActions" class="shrink-0">
+        <button onclick="openLoginModal()" class="bg-white/20 hover:bg-white/30 active:bg-white/35 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-full transition backdrop-blur-sm border border-white/25">
+          Admin Login
+        </button>
+      </div>
+
+      <div id="adminActions" class="hidden flex items-center gap-2 shrink-0">
+        <button onclick="openSettingsModal()" class="bg-white/20 hover:bg-white/30 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-full transition border border-white/25">
+          Settings
+        </button>
+        <button onclick="logoutAdmin()" class="bg-white/20 hover:bg-white/30 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-full transition border border-white/25">
+          Log out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-3xl w-full mx-auto px-4 py-5 space-y-5 flex-1">
+
+    <!-- Top Segmented Tabs: Financial Ledger | Members ID Payment (with count pill) -->
+    <div class="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200/80 grid grid-cols-2 gap-2">
+      <button type="button" id="tabFinancial" onclick="switchTab('financial')"
+        class="py-3 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 bg-[#0d6efd] text-white shadow-xs">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="4" y="3" width="16" height="18" rx="2" />
+          <line x1="8" y1="7" x2="16" y2="7" />
+          <line x1="8" y1="11" x2="16" y2="11" />
+          <line x1="8" y1="15" x2="12" y2="15" />
+        </svg>
+        <span>Financial Ledger</span>
+      </button>
+
+      <button type="button" id="tabMembers" onclick="switchTab('members')"
+        class="py-3 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="5" width="20" height="14" rx="2" />
+          <circle cx="8" cy="12" r="2" />
+          <line x1="13" y1="10" x2="18" y2="10" />
+          <line x1="13" y1="14" x2="17" y2="14" />
+        </svg>
+        <span class="leading-tight">Members ID<br class="sm:hidden"> Payment</span>
+        <span id="memberTabBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-200/90 text-slate-700">0</span>
+      </button>
+    </div>
+
+    <!-- ==================== FINANCIAL LEDGER VIEW ==================== -->
+    <div id="financialView" class="space-y-5">
+
+      <!-- 4 Financial Summary Cards -->
+      <section class="grid grid-cols-2 gap-3.5">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 card-accent-green">
+          <p class="text-xs sm:text-sm font-medium text-slate-500 mb-1.5">Total income</p>
+          <p id="totalIncomeDisplay" class="text-lg sm:text-2xl font-bold text-[#0b4ea2] leading-snug break-words">KSh 0.00</p>
+          <p class="text-[11px] sm:text-xs text-slate-400 mt-1.5">All recorded income</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 card-accent-pink">
+          <p class="text-xs sm:text-sm font-medium text-slate-500 mb-1.5">Total expenses</p>
+          <p id="totalExpensesDisplay" class="text-lg sm:text-2xl font-bold text-[#0b4ea2] leading-snug break-words">KSh 0.00</p>
+          <p class="text-[11px] sm:text-xs text-slate-400 mt-1.5">All recorded expenses</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 card-accent-blue">
+          <p class="text-xs sm:text-sm font-medium text-slate-500 mb-1.5">Net movement</p>
+          <p id="netMovementDisplay" class="text-lg sm:text-2xl font-bold text-[#0b4ea2] leading-snug break-words">KSh 0.00</p>
+          <p class="text-[11px] sm:text-xs text-slate-400 mt-1.5">Income minus expenses</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 card-accent-amber">
+          <div class="flex items-start justify-between gap-1 mb-1">
+            <p class="text-xs sm:text-sm font-medium text-slate-500 leading-tight">Verified balance</p>
+            <span id="finBalanceBadge" class="hidden inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold bg-emerald-100 text-emerald-700 shrink-0">Balanced</span>
+          </div>
+          <p id="verifiedBalanceDisplay" class="text-lg sm:text-2xl font-bold text-[#0b4ea2] leading-snug break-words">Not set</p>
+          <p id="lastUpdatedDisplay" class="text-[11px] sm:text-xs text-slate-400 mt-1.5">No update yet</p>
+        </div>
+      </section>
+
+      <!-- ADMIN ONLY: Add a Financial Transaction -->
+      <section id="adminEntrySection" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-blue-200/90 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base sm:text-lg font-bold text-[#0b4ea2]">Add a financial transaction</h2>
+          <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-[#0d6efd] border border-blue-100">Admin entry</span>
+        </div>
+
+        <div>
+          <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-2">Transaction type</label>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="btnTypeExpense" onclick="setTxType('expense')"
+              class="py-3 px-4 rounded-xl font-semibold text-sm border-2 transition text-center border-pink-500 bg-pink-50/70 text-pink-700">
+              Expense
+            </button>
+            <button type="button" id="btnTypeIncome" onclick="setTxType('income')"
+              class="py-3 px-4 rounded-xl font-semibold text-sm border-2 transition text-center border-slate-200 bg-white text-slate-600 hover:bg-slate-50">
+              Income
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="txDate" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Date</label>
+          <input type="date" id="txDate"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+        </div>
+
+        <div class="bg-slate-50 rounded-xl px-4 py-3 border border-slate-200/80 flex items-center justify-between text-xs sm:text-sm">
+          <span class="font-semibold text-[#0b4ea2]">Net cash impact:</span>
+          <span id="liveImpactText" class="font-bold text-pink-600">-KSh 0.00 (Outflow)</span>
+        </div>
+
+        <div>
+          <label for="txAmount" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Amount (KSh)</label>
+          <input type="number" id="txAmount" min="0" step="0.01" placeholder="e.g. 2500" oninput="updateLiveImpact()"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+        </div>
+
+        <div>
+          <label for="txFee" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
+            Transaction Fee (KSh) <span class="text-slate-400 font-normal">(optional)</span>
+          </label>
+          <input type="number" id="txFee" min="0" step="0.01" placeholder="0.00" oninput="updateLiveImpact()"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+        </div>
+
+        <div>
+          <label for="txCategory" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Category</label>
+          <select id="txCategory" onchange="handleCategoryChange()"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#0d6efd]">
+            <option value="Member Payout">Member Payout</option>
+            <option value="Member Contribution">Member Contribution</option>
+            <option value="Office Expenses">Office Expenses</option>
+            <option value="Bank / M-Pesa Charges">Bank / M-Pesa Charges</option>
+            <option value="Refreshments & Meetings">Refreshments &amp; Meetings</option>
+            <option value="Investment / Asset Purchase">Investment / Asset Purchase</option>
+            <option value="Loan Disbursement">Loan Disbursement</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="txMemberId" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
+            Member ID <span class="text-slate-400 font-normal">(optional — link to Members ID Payment record)</span>
+          </label>
+          <input type="text" id="txMemberId" list="memberIdDatalist" placeholder="e.g. MW-001"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+          <datalist id="memberIdDatalist"></datalist>
+        </div>
+
+        <div>
+          <label for="txPaymentMethod" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Payment method</label>
+          <select id="txPaymentMethod"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#0d6efd]">
+            <option value="M-Pesa">M-Pesa</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+            <option value="Cash">Cash</option>
+            <option value="Airtel Money">Airtel Money</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="txDescription" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Description / purpose</label>
+          <input type="text" id="txDescription" placeholder="What was this money received or spent for?"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+        </div>
+
+        <div>
+          <label for="txReference" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Receipt / transaction reference</label>
+          <input type="text" id="txReference" placeholder="OPTIONAL REFERENCE E.G. SKL3X9..."
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm uppercase text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 pt-1">
+          <button type="button" onclick="clearTxForm()"
+            class="col-span-1 py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+            Clear
+          </button>
+          <button type="button" onclick="addTransaction()"
+            class="col-span-2 py-3 px-4 rounded-xl bg-[#0d6efd] hover:bg-[#0b5ed7] active:bg-[#0a58ca] text-white font-semibold text-sm shadow-sm transition">
+            Save transaction
+          </button>
+        </div>
+      </section>
+
+      <!-- Transaction History (Visible to Everyone) -->
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Recorded Transactions</h2>
+            <p class="text-xs text-slate-500">Transparent ledger visible to all members</p>
+          </div>
+          <span id="recordCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 entries</span>
+        </div>
+        <div id="transactionList" class="divide-y divide-slate-100"></div>
+      </section>
+
+    </div>
+
+    <!-- ==================== MEMBERS ID PAYMENT VIEW ==================== -->
+    <div id="membersView" class="hidden space-y-5">
+
+      <!-- 4 Members ID Payment Summary Cards (Matching Screenshot Card Layout) -->
+      <section class="grid grid-cols-2 gap-3.5">
+        <!-- Total Contributions / Money Paid In -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 card-accent-green">
+          <p class="text-xs sm:text-sm font-medium text-slate-500 mb-1.5">Total collected</p>
+          <p id="memTotalCollectedDisplay" class="text-lg sm:text-2xl font-bold text-[#0b4ea2] leading-snug break-words">KSh 0.00</p>
+          <p class="text-[11px] sm:text-xs text-slate-400 mt-1.5">All recorded member money</p>
+        </div>
+
+        <!-- Total Payouts / Money Paid Out -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 card-accent-pink">
+          <p class="text-xs sm:text-sm font-medium text-slate-500 mb-1.5">Total payouts</p>
+          <p id="memTotalPayoutsDisplay" class="text-lg sm:text-2xl font-bold text-[#0b4ea2] leading-snug break-words">KSh 0.00</p>
+          <p class="text-[11px] sm:text-xs text-slate-400 mt-1.5">All member payouts &amp; refunds</p>
+        </div>
+
+        <!-- Net Member Money -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 card-accent-blue">
+          <p class="text-xs sm:text-sm font-medium text-slate-500 mb-1.5">Net member funds</p>
+          <p id="memNetFundsDisplay" class="text-lg sm:text-2xl font-bold text-[#0b4ea2] leading-snug break-words">KSh 0.00</p>
+          <p class="text-[11px] sm:text-xs text-slate-400 mt-1.5">Collected minus payouts</p>
+        </div>
+
+        <!-- Member IDs Count & Status -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 card-accent-amber">
+          <div class="flex items-start justify-between gap-1 mb-1">
+            <p class="text-xs sm:text-sm font-medium text-slate-500 leading-tight">Member IDs</p>
+            <span id="memVerifiedBadge" class="hidden inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold bg-emerald-100 text-emerald-700 shrink-0">Active</span>
+          </div>
+          <p id="memCountDisplay" class="text-lg sm:text-2xl font-bold text-[#0b4ea2] leading-snug break-words">Not set</p>
+          <p id="memLastUpdatedDisplay" class="text-[11px] sm:text-xs text-slate-400 mt-1.5">No update yet</p>
+        </div>
+      </section>
+
+      <!-- ADMIN ONLY: Record Member ID & Money Payment -->
+      <section id="adminMemberSection" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-blue-200/90 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base sm:text-lg font-bold text-[#0b4ea2]">Add a member ID payment record</h2>
+          <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-[#0d6efd] border border-blue-100">Admin entry</span>
+        </div>
+
+        <!-- Entry Type Toggle: Contribution (Money In) vs Payout (Money Out) -->
+        <div>
+          <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-2">Payment direction</label>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="btnMemTypeIn" onclick="setMemEntryType('contribution')"
+              class="py-3 px-4 rounded-xl font-semibold text-sm border-2 transition text-center border-emerald-500 bg-emerald-50/70 text-emerald-700">
+              Contribution (In)
+            </button>
+            <button type="button" id="btnMemTypeOut" onclick="setMemEntryType('payout')"
+              class="py-3 px-4 rounded-xl font-semibold text-sm border-2 transition text-center border-slate-200 bg-white text-slate-600 hover:bg-slate-50">
+              Payout (Out)
+            </button>
+          </div>
+        </div>
+
+        <!-- Date -->
+        <div>
+          <label for="memDate" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Date</label>
+          <input type="date" id="memDate"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+        </div>
+
+        <!-- Live Impact Preview -->
+        <div class="bg-slate-50 rounded-xl px-4 py-3 border border-slate-200/80 flex items-center justify-between text-xs sm:text-sm">
+          <span class="font-semibold text-[#0b4ea2]">Member money impact:</span>
+          <span id="liveMemImpactText" class="font-bold text-emerald-600">+KSh 0.00 (Contribution)</span>
+        </div>
+
+        <!-- Member ID Number -->
+        <div>
+          <label for="memIdCode" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Member ID Number</label>
+          <input type="text" id="memIdCode" placeholder="e.g. MW-001"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium uppercase text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+        </div>
+
+        <!-- Member Name -->
+        <div>
+          <label for="memFullName" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Member Name</label>
+          <input type="text" id="memFullName" placeholder="e.g. John Mwangi"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+        </div>
+
+        <!-- Amount (KSh) -->
+        <div>
+          <label for="memAmount" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Amount (KSh)</label>
+          <input type="number" id="memAmount" min="0" step="0.01" placeholder="e.g. 2500" oninput="updateLiveMemImpact()"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+        </div>
+
+        <!-- Payment Method -->
+        <div>
+          <label for="memPaymentMethod" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Payment method</label>
+          <select id="memPaymentMethod"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#0d6efd]">
+            <option value="M-Pesa">M-Pesa</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+            <option value="Cash">Cash</option>
+            <option value="Airtel Money">Airtel Money</option>
+          </select>
+        </div>
+
+        <!-- Description / Purpose -->
+        <div>
+          <label for="memDescription" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Description / purpose</label>
+          <input type="text" id="memDescription" placeholder="e.g. Monthly contribution or Chama payout"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+        </div>
+
+        <!-- Receipt / Transaction Reference -->
+        <div>
+          <label for="memReference" class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">Receipt / transaction reference</label>
+          <input type="text" id="memReference" placeholder="OPTIONAL REFERENCE E.G. SKL3X9..."
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm uppercase text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+        </div>
+
+        <!-- Also Post to Financial Ledger Checkbox -->
+        <label class="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
+          <input type="checkbox" id="memSyncToLedger" checked
+            class="w-4 h-4 rounded border-slate-300 text-[#0d6efd] focus:ring-[#0d6efd]" />
+          <span class="text-xs sm:text-sm font-medium text-slate-700">
+            Also record this money in the main <strong>Financial Ledger</strong>
+          </span>
+        </label>
+
+        <!-- Clear & Save member record buttons -->
+        <div class="grid grid-cols-3 gap-3 pt-1">
+          <button type="button" onclick="clearMemberForm()"
+            class="col-span-1 py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+            Clear
+          </button>
+          <button type="button" onclick="addMemberRecord()"
+            class="col-span-2 py-3 px-4 rounded-xl bg-[#0d6efd] hover:bg-[#0b5ed7] active:bg-[#0a58ca] text-white font-semibold text-sm shadow-sm transition">
+            Save member record
+          </button>
+        </div>
+      </section>
+
+      <!-- Recorded Members ID Payment Records (Visible to Everyone) -->
+      <section class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Recorded Member ID Payments</h2>
+            <p class="text-xs text-slate-500">Every member ID &amp; money record kept in one place</p>
+          </div>
+          <span id="memberCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 entries</span>
+        </div>
+
+        <div>
+          <label for="memberSearchInput" class="sr-only">Search member records</label>
+          <input type="text" id="memberSearchInput" oninput="renderMembers()"
+            placeholder="Search by Member ID, Name, Reference, or Purpose..."
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+        </div>
+
+        <div id="memberList" class="divide-y divide-slate-100"></div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- Admin Password Login Modal -->
+  <div id="loginModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Admin Access</h3>
+        <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-500">
+        Enter the Admin password to unlock adding or deleting financial and member payment records.
+      </p>
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label for="adminPasswordInput" class="block text-xs font-semibold text-slate-700">Admin Password</label>
+          <button type="button" onclick="openResetModal()" class="text-xs font-semibold text-[#0d6efd] hover:underline">
+            Forgot / Reset Password?
+          </button>
+        </div>
+        <input type="password" id="adminPasswordInput" placeholder="Enter password"
+          onkeydown="if(event.key==='Enter') verifyAdminLogin()"
+          class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+        <p id="loginError" class="hidden text-xs text-red-600 font-medium mt-1.5">Incorrect password. Access denied.</p>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeLoginModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">
+          Cancel
+        </button>
+        <button onclick="verifyAdminLogin()" class="flex-1 py-2.5 rounded-xl bg-[#0d6efd] hover:bg-[#0b5ed7] text-white text-sm font-semibold">
+          Unlock Admin
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password Reset Modal -->
+  <div id="resetModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Reset Admin Password</h3>
+        <button onclick="closeResetModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-500">
+        Enter your private <strong>Recovery PIN</strong> to reset the Admin password to a new one.
+      </p>
+      <div class="space-y-3">
+        <div>
+          <label for="recoveryPinInput" class="block text-xs font-semibold text-slate-700 mb-1">Recovery PIN</label>
+          <input type="password" id="recoveryPinInput" placeholder="Enter recovery PIN"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+        </div>
+        <div>
+          <label for="resetNewPassInput" class="block text-xs font-semibold text-slate-700 mb-1">New Admin Password</label>
+          <input type="password" id="resetNewPassInput" placeholder="New password (min 4 chars)"
+            onkeydown="if(event.key==='Enter') executePasswordReset()"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+        </div>
+        <p id="resetError" class="hidden text-xs text-red-600 font-medium">Invalid Recovery PIN or password too short.</p>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">
+          Back
+        </button>
+        <button onclick="executePasswordReset()" class="flex-1 py-2.5 rounded-xl bg-[#0d6efd] hover:bg-[#0b5ed7] text-white text-sm font-semibold">
+          Reset &amp; Login
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Admin Settings</h3>
+        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Change Admin Password</label>
+          <input type="password" id="newPasswordInput" placeholder="New password (min 4 chars)"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0d6efd]" />
+        </div>
+        <button onclick="updateAdminPassword()" class="w-full py-2.5 rounded-xl bg-[#0d6efd] text-white text-sm font-semibold hover:bg-[#0b5ed7]">
+          Save New Password
+        </button>
+        <button onclick="resetToDefaultPassword()" class="w-full py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 text-xs font-semibold hover:bg-amber-100">
+          Reset Password Back to Default
+        </button>
+        <hr class="border-slate-100" />
+        <button onclick="exportTransactionsCSV()" class="w-full py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">
+          Download Ledger CSV
+        </button>
+        <button onclick="exportMembersCSV()" class="w-full py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">
+          Download Members ID Payment CSV
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (Optional Live Sync) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "",
+      authDomain: "",
+      databaseURL: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    window.dbSyncTransactions = null;
+    window.dbSyncMembers = null;
+
+    if (firebaseConfig.apiKey && firebaseConfig.databaseURL) {
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+
+      const txRef = ref(db, 'mwashumbe1/transactions');
+      const memRef = ref(db, 'mwashumbe1/memberPayments');
+
+      onValue(txRef, (snapshot) => {
+        const data = snapshot.val();
+        if (Array.isArray(data)) {
+          window.transactions = data;
+          localStorage.setItem('mwashumbe_transactions_v5', JSON.stringify(data));
+          window.renderApp();
+        }
+      });
+
+      onValue(memRef, (snapshot) => {
+        const data = snapshot.val();
+        if (Array.isArray(data)) {
+          window.memberPayments = data;
+          localStorage.setItem('mwashumbe_member_payments_v5', JSON.stringify(data));
+          window.renderMembers();
+          window.populateMemberDatalist();
+        }
+      });
+
+      window.dbSyncTransactions = (txArray) => set(txRef, txArray);
+      window.dbSyncMembers = (memArray) => set(memRef, memArray);
+    }
+  </script>
+
+  <script>
+    const DEFAULT_ADMIN_PASSWORD = "admin1234";
+    const MASTER_RECOVERY_PIN    = "2540";
+
+    let isAdmin = false;
+    let currentTxType = 'expense';
+    let currentMemEntryType = 'contribution';
+
+    window.transactions = JSON.parse(localStorage.getItem('mwashumbe_transactions_v5')) || [];
+    window.memberPayments = JSON.parse(localStorage.getItem('mwashumbe_member_payments_v5')) || [];
+
+    function formatKSh(num) {
+      return 'KSh ' + Number(num || 0).toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatDisplayDate(isoDate) {
+      if (!isoDate) return 'No update yet';
+      const d = new Date(isoDate + 'T00:00:00');
+      if (isNaN(d.getTime())) return isoDate;
+      return 'Updated ' + d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function formatShortDate(isoDate) {
+      if (!isoDate) return '';
+      const d = new Date(isoDate + 'T00:00:00');
+      if (isNaN(d.getTime())) return isoDate;
+      return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[tag]));
+    }
+
+    function switchTab(tab) {
+      const isFin = tab === 'financial';
+      document.getElementById('financialView').classList.toggle('hidden', !isFin);
+      document.getElementById('membersView').classList.toggle('hidden', isFin);
+
+      document.getElementById('tabFinancial').className = isFin
+        ? 'py-3 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 bg-[#0d6efd] text-white shadow-xs'
+        : 'py-3 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100';
+
+      document.getElementById('tabMembers').className = !isFin
+        ? 'py-3 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 bg-[#0d6efd] text-white shadow-xs'
+        : 'py-3 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100';
+    }
+
+    // ==================== FINANCIAL LEDGER LOGIC ====================
+    function setTxType(type) {
+      currentTxType = type;
+      const btnExp = document.getElementById('btnTypeExpense');
+      const btnInc = document.getElementById('btnTypeIncome');
+
+      if (type === 'expense') {
+        btnExp.className = 'py-3 px-4 rounded-xl font-semibold text-sm border-2 transition text-center border-pink-500 bg-pink-50/70 text-pink-700';
+        btnInc.className = 'py-3 px-4 rounded-xl font-semibold text-sm border-2 transition text-center border-slate-200 bg-white text-slate-600 hover:bg-slate-50';
+      } else {
+        btnInc.className = 'py-3 px-4 rounded-xl font-semibold text-sm border-2 transition text-center border-emerald-500 bg-emerald-50/70 text-emerald-700';
+        btnExp.className = 'py-3 px-4 rounded-xl font-semibold text-sm border-2 transition text-center border-slate-200 bg-white text-slate-600 hover:bg-slate-50';
+      }
+      updateLiveImpact();
+    }
+
+    function handleCategoryChange() {
+      const cat = document.getElementById('txCategory').value;
+      if (cat === 'Member Contribution') {
+        setTxType('income');
+      } else if (['Member Payout', 'Office Expenses', 'Bank / M-Pesa Charges', 'Refreshments & Meetings', 'Investment / Asset Purchase', 'Loan Disbursement'].includes(cat)) {
+        setTxType('expense');
+      }
+    }
+
+    function updateLiveImpact() {
+      const amt = parseFloat(document.getElementById('txAmount').value) || 0;
+      const fee = parseFloat(document.getElementById('txFee').value) || 0;
+      const el = document.getElementById('liveImpactText');
+
+      if (currentTxType === 'expense') {
+        const totalOut = amt + fee;
+        el.className = 'font-bold text-pink-600';
+        el.textContent = `-${formatKSh(totalOut)} (Outflow)`;
+      } else {
+        const netIn = Math.max(0, amt - fee);
+        el.className = 'font-bold text-emerald-600';
+        el.textContent = `+${formatKSh(netIn)} (Inflow)`;
+      }
+    }
+
+    function clearTxForm() {
+      document.getElementById('txDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txFee').value = '';
+      document.getElementById('txCategory').value = 'Member Payout';
+      document.getElementById('txMemberId').value = '';
+      document.getElementById('txPaymentMethod').value = 'M-Pesa';
+      document.getElementById('txDescription').value = '';
+      document.getElementById('txReference').value = '';
+      setTxType('expense');
+    }
+
+    function addTransaction() {
+      if (!isAdmin) return;
+      const amount = parseFloat(document.getElementById('txAmount').value);
+      const fee = parseFloat(document.getElementById('txFee').value) || 0;
+      const category = document.getElementById('txCategory').value;
+      const memberId = document.getElementById('txMemberId').value.trim().toUpperCase();
+      const paymentMethod = document.getElementById('txPaymentMethod').value;
+      const date = document.getElementById('txDate').value || new Date().toISOString().split('T')[0];
+      const description = document.getElementById('txDescription').value.trim() || category;
+      const reference = document.getElementById('txReference').value.trim().toUpperCase();
+
+      if (!amount || amount <= 0) {
+        alert('Please enter a valid Amount (KSh) greater than 0.');
+        return;
+      }
+
+      window.transactions.unshift({
+        id: Date.now(),
+        type: currentTxType,
+        amount: amount,
+        fee: fee,
+        category: category,
+        memberId: memberId,
+        paymentMethod: paymentMethod,
+        date: date,
+        description: description,
+        reference: reference
+      });
+
+      saveTransactionsAndRender();
+      clearTxForm();
+    }
+
+    function deleteTransaction(id) {
+      if (!isAdmin) return;
+      if (!confirm('Delete this financial record?')) return;
+      window.transactions = window.transactions.filter(t => t.id !== id);
+      saveTransactionsAndRender();
+    }
+
+    function saveTransactionsAndRender() {
+      localStorage.setItem('mwashumbe_transactions_v5', JSON.stringify(window.transactions));
+      if (typeof window.dbSyncTransactions === 'function') {
+        window.dbSyncTransactions(window.transactions);
+      }
+      renderApp();
+    }
+
+    window.renderApp = function() {
+      let totalIncome = 0;
+      let totalExpenses = 0;
+
+      window.transactions.forEach(t => {
+        const amt = Number(t.amount) || 0;
+        const fee = Number(t.fee) || 0;
+        if (t.type === 'income') {
+          totalIncome += Math.max(0, amt - fee);
+        } else {
+          totalExpenses += (amt + fee);
+        }
+      });
+
+      const net = totalIncome - totalExpenses;
+
+      document.getElementById('totalIncomeDisplay').textContent = formatKSh(totalIncome);
+      document.getElementById('totalExpensesDisplay').textContent = formatKSh(totalExpenses);
+      document.getElementById('netMovementDisplay').textContent = formatKSh(net);
+
+      if (window.transactions.length === 0) {
+        document.getElementById('verifiedBalanceDisplay').textContent = 'Not set';
+        document.getElementById('lastUpdatedDisplay').textContent = 'No update yet';
+        document.getElementById('finBalanceBadge').classList.add('hidden');
+      } else {
+        document.getElementById('verifiedBalanceDisplay').textContent = formatKSh(net);
+        document.getElementById('lastUpdatedDisplay').textContent = formatDisplayDate(window.transactions[0].date);
+        document.getElementById('finBalanceBadge').classList.remove('hidden');
+      }
+
+      document.getElementById('recordCountBadge').textContent = `${window.transactions.length} ${window.transactions.length === 1 ? 'entry' : 'entries'}`;
+
+      const listEl = document.getElementById('transactionList');
+      if (window.transactions.length === 0) {
+        listEl.innerHTML = '<p class="text-sm text-slate-400 py-6 text-center">No financial transactions recorded yet.</p>';
+        return;
+      }
+
+      listEl.innerHTML = window.transactions.map(t => {
+        const isInc = t.type === 'income';
+        const amt = Number(t.amount) || 0;
+        const fee = Number(t.fee) || 0;
+        const displayTotal = isInc ? Math.max(0, amt - fee) : (amt + fee);
+
+        const metaParts = [
+          formatShortDate(t.date),
+          escapeHTML(t.category || (isInc ? 'Income' : 'Expense')),
+          escapeHTML(t.paymentMethod || 'M-Pesa')
+        ];
+        if (t.memberId) metaParts.push(`ID: ${escapeHTML(t.memberId)}`);
+        if (t.reference) metaParts.push(`Ref: ${escapeHTML(t.reference)}`);
+        if (fee > 0) metaParts.push(`Fee: ${formatKSh(fee)}`);
+
+        return `
+          <div class="py-3.5 flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="inline-block w-2 h-2 rounded-full shrink-0 ${isInc ? 'bg-emerald-500' : 'bg-pink-500'}"></span>
+                <p class="text-sm font-semibold text-slate-800 truncate">${escapeHTML(t.description)}</p>
+              </div>
+              <p class="text-xs text-slate-400 mt-1 pl-4 break-words">${metaParts.join(' • ')}</p>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="text-sm font-bold ${isInc ? 'text-emerald-600' : 'text-pink-600'}">
+                ${isInc ? '+' : '-'}${formatKSh(displayTotal)}
+              </span>
+              ${isAdmin ? `<button onclick="deleteTransaction(${t.id})" title="Delete record" class="text-xs text-slate-400 hover:text-red-600 px-1.5 py-1 rounded">✕</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    // ==================== MEMBERS ID PAYMENT LOGIC ====================
+    function setMemEntryType(type) {
+      currentMemEntryType = type;
+      const btnIn = document.getElementById('btnMemTypeIn');
+      const btnOut = document.getElementById('btnMemTypeOut');
+
+      if (type === 'contribution') {
+        btnIn.className = 'py-3 px-4 rounded-xl font-semibold text-sm border-2 transition text-center border-emerald-500 bg-emerald-50/70 text-emerald-700';
+        btnOut.className = 'py-3 px-4 rounded-xl font-semibold text-sm border-2 transition text-center border-slate-200 bg-white text-slate-600 hover:bg-slate-50';
+      } else {
+        btnOut.className = 'py-3 px-4 rounded-xl font-semibold text-sm border-2 transition text-center border-pink-500 bg-pink-50/70 text-pink-700';
+        btnIn.className = 'py-3 px-4 rounded-xl font-semibold text-sm border-2 transition text-center border-slate-200 bg-white text-slate-600 hover:bg-slate-50';
+      }
+      updateLiveMemImpact();
+    }
+
+    function updateLiveMemImpact() {
+      const amt = parseFloat(document.getElementById('memAmount').value) || 0;
+      const el = document.getElementById('liveMemImpactText');
+
+      if (currentMemEntryType === 'contribution') {
+        el.className = 'font-bold text-emerald-600';
+        el.textContent = `+${formatKSh(amt)} (Contribution)`;
+      } else {
+        el.className = 'font-bold text-pink-600';
+        el.textContent = `-${formatKSh(amt)} (Payout)`;
+      }
+    }
+
+    function clearMemberForm() {
+      document.getElementById('memDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('memIdCode').value = '';
+      document.getElementById('memFullName').value = '';
+      document.getElementById('memAmount').value = '';
+      document.getElementById('memPaymentMethod').value = 'M-Pesa';
+      document.getElementById('memDescription').value = '';
+      document.getElementById('memReference').value = '';
+      setMemEntryType('contribution');
+    }
+
+    function addMemberRecord() {
+      if (!isAdmin) return;
+      const memberId = document.getElementById('memIdCode').value.trim().toUpperCase();
+      const fullName = document.getElementById('memFullName').value.trim();
+      const amount = parseFloat(document.getElementById('memAmount').value);
+      const paymentMethod = document.getElementById('memPaymentMethod').value;
+      const date = document.getElementById('memDate').value || new Date().toISOString().split('T')[0];
+      const description = document.getElementById('memDescription').value.trim() ||
+        (currentMemEntryType === 'contribution' ? 'Member Contribution' : 'Member Payout');
+      const reference = document.getElementById('memReference').value.trim().toUpperCase();
+      const syncToLedger = document.getElementById('memSyncToLedger').checked;
+
+      if (!memberId || !fullName) {
+        alert('Please enter both Member ID Number and Member Name.');
+        return;
+      }
+      if (!amount || amount <= 0) {
+        alert('Please enter a valid Amount (KSh) greater than 0.');
+        return;
+      }
+
+      const recordId = Date.now();
+      const ledgerTxId = syncToLedger ? (recordId + 1) : null;
+
+      window.memberPayments.unshift({
+        id: recordId,
+        ledgerTxId,
+        entryType: currentMemEntryType,
+        memberId,
+        fullName,
+        amount,
+        paymentMethod,
+        date,
+        description,
+        reference
+      });
+
+      if (syncToLedger) {
+        window.transactions.unshift({
+          id: ledgerTxId,
+          type: currentMemEntryType === 'contribution' ? 'income' : 'expense',
+          amount,
+          fee: 0,
+          category: currentMemEntryType === 'contribution' ? 'Member Contribution' : 'Member Payout',
+          memberId,
+          paymentMethod,
+          date,
+          description: `${fullName} (${memberId}) — ${description}`,
+          reference
+        });
+        saveTransactionsAndRender();
+      }
+
+      saveMembersAndRender();
+      clearMemberForm();
+    }
+
+    function deleteMemberRecord(id) {
+      if (!isAdmin) return;
+      if (!confirm('Delete this member payment record?')) return;
+      const target = window.memberPayments.find(m => m.id === id);
+      window.memberPayments = window.memberPayments.filter(m => m.id !== id);
+
+      if (target && target.ledgerTxId) {
+        window.transactions = window.transactions.filter(t => t.id !== target.ledgerTxId);
+        saveTransactionsAndRender();
+      }
+
+      saveMembersAndRender();
+    }
+
+    function saveMembersAndRender() {
+      localStorage.setItem('mwashumbe_member_payments_v5', JSON.stringify(window.memberPayments));
+      if (typeof window.dbSyncMembers === 'function') {
+        window.dbSyncMembers(window.memberPayments);
+      }
+      renderMembers();
+      populateMemberDatalist();
+    }
+
+    window.populateMemberDatalist = function() {
+      const dl = document.getElementById('memberIdDatalist');
+      if (!dl) return;
+      const seen = new Set();
+      const options = [];
+      window.memberPayments.forEach(m => {
+        if (m.memberId && !seen.has(m.memberId)) {
+          seen.add(m.memberId);
+          options.push(`<option value="${escapeHTML(m.memberId)}">${escapeHTML(m.fullName)}</option>`);
+        }
+      });
+      dl.innerHTML = options.join('');
+    };
+
+    window.renderMembers = function() {
+      let totalCollected = 0;
+      let totalPayouts = 0;
+      const uniqueIds = new Set();
+
+      window.memberPayments.forEach(m => {
+        if (m.memberId) uniqueIds.add(m.memberId);
+        const amt = Number(m.amount) || 0;
+        if (m.entryType === 'payout') totalPayouts += amt;
+        else totalCollected += amt;
+      });
+
+      const netMemberMoney = totalCollected - totalPayouts;
+      const entryCount = window.memberPayments.length;
+
+      document.getElementById('memberTabBadge').textContent = entryCount;
+      document.getElementById('memTotalCollectedDisplay').textContent = formatKSh(totalCollected);
+      document.getElementById('memTotalPayoutsDisplay').textContent = formatKSh(totalPayouts);
+      document.getElementById('memNetFundsDisplay').textContent = formatKSh(netMemberMoney);
+
+      if (entryCount === 0) {
+        document.getElementById('memCountDisplay').textContent = 'Not set';
+        document.getElementById('memLastUpdatedDisplay').textContent = 'No update yet';
+        document.getElementById('memVerifiedBadge').classList.add('hidden');
+      } else {
+        document.getElementById('memCountDisplay').textContent = `${uniqueIds.size} ID${uniqueIds.size === 1 ? '' : 's'}`;
+        document.getElementById('memLastUpdatedDisplay').textContent = formatDisplayDate(window.memberPayments[0].date);
+        document.getElementById('memVerifiedBadge').classList.remove('hidden');
+      }
+
+      const query = (document.getElementById('memberSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = window.memberPayments.filter(m => {
+        if (!query) return true;
+        return (
+          (m.memberId || '').toLowerCase().includes(query) ||
+          (m.fullName || '').toLowerCase().includes(query) ||
+          (m.description || '').toLowerCase().includes(query) ||
+          (m.reference || '').toLowerCase().includes(query)
+        );
+      });
+
+      document.getElementById('memberCountBadge').textContent = `${filtered.length} ${filtered.length === 1 ? 'entry' : 'entries'}`;
+
+      const listEl = document.getElementById('memberList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<p class="text-sm text-slate-400 py-6 text-center">No member ID payment records recorded yet.</p>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(m => {
+        const isOut = m.entryType === 'payout';
+        const metaParts = [
+          formatShortDate(m.date),
+          escapeHTML(m.paymentMethod || 'M-Pesa'),
+          escapeHTML(m.description || '')
+        ];
+        if (m.reference) metaParts.push(`Ref: ${escapeHTML(m.reference)}`);
+
+        return `
+          <div class="py-3.5 flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="inline-block w-2 h-2 rounded-full shrink-0 ${isOut ? 'bg-pink-500' : 'bg-emerald-500'}"></span>
+                <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-blue-50 text-[#0b4ea2] border border-blue-100">
+                  ${escapeHTML(m.memberId)}
+                </span>
+                <p class="text-sm font-semibold text-slate-900 truncate">${escapeHTML(m.fullName)}</p>
+              </div>
+              <p class="text-xs text-slate-400 mt-1 pl-4 break-words">${metaParts.filter(Boolean).join(' • ')}</p>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="text-sm font-bold ${isOut ? 'text-pink-600' : 'text-emerald-600'}">
+                ${isOut ? '-' : '+'}${formatKSh(m.amount)}
+              </span>
+              ${isAdmin ? `
+                <button onclick="deleteMemberRecord(${m.id})" title="Delete member record" class="text-xs text-slate-400 hover:text-red-600 px-1.5 py-1 rounded">✕</button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    // ==================== AUTH & PASSWORD RESET ====================
+    function getActivePassword() {
+      return localStorage.getItem('mwashumbe_admin_pass') || DEFAULT_ADMIN_PASSWORD;
+    }
+
+    function openLoginModal() {
+      document.getElementById('loginError').classList.add('hidden');
+      document.getElementById('adminPasswordInput').value = '';
+      document.getElementById('loginModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('adminPasswordInput').focus(), 50);
+    }
+
+    function closeLoginModal() {
+      document.getElementById('loginModal').classList.add('hidden');
+    }
+
+    function verifyAdminLogin() {
+      const rawInput = document.getElementById('adminPasswordInput').value.trim();
+      if (!rawInput) return;
+
+      if (rawInput === getActivePassword()) {
+        isAdmin = true;
+        closeLoginModal();
+        updateAuthUI();
+      } else {
+        document.getElementById('loginError').classList.remove('hidden');
+      }
+    }
+
+    function openResetModal() {
+      closeLoginModal();
+      document.getElementById('resetError').classList.add('hidden');
+      document.getElementById('recoveryPinInput').value = '';
+      document.getElementById('resetNewPassInput').value = '';
+      document.getElementById('resetModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('recoveryPinInput').focus(), 50);
+    }
+
+    function closeResetModal() {
+      document.getElementById('resetModal').classList.add('hidden');
+    }
+
+    function executePasswordReset() {
+      const pin = document.getElementById('recoveryPinInput').value.trim();
+      const newPass = document.getElementById('resetNewPassInput').value.trim();
+
+      if (pin !== MASTER_RECOVERY_PIN || newPass.length < 4) {
+        document.getElementById('resetError').classList.remove('hidden');
+        return;
+      }
+
+      localStorage.setItem('mwashumbe_admin_pass', newPass);
+      isAdmin = true;
+      closeResetModal();
+      updateAuthUI();
+      alert('Admin password has been reset and you are now logged in.');
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      updateAuthUI();
+    }
+
+    function updateAuthUI() {
+      document.getElementById('viewerActions').classList.toggle('hidden', isAdmin);
+      document.getElementById('adminActions').classList.toggle('hidden', !isAdmin);
+      document.getElementById('adminEntrySection').classList.toggle('hidden', !isAdmin);
+      document.getElementById('adminMemberSection').classList.toggle('hidden', !isAdmin);
+      document.getElementById('roleSubtitle').textContent = isAdmin
+        ? 'Signed in as ADMIN'
+        : 'Public Viewer • Read-Only Records';
+      renderApp();
+      renderMembers();
+    }
+
+    function openSettingsModal() {
+      document.getElementById('newPasswordInput').value = '';
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    function updateAdminPassword() {
+      const newPass = document.getElementById('newPasswordInput').value.trim();
+      if (newPass.length < 4) {
+        alert('Password must be at least 4 characters long.');
+        return;
+      }
+      localStorage.setItem('mwashumbe_admin_pass', newPass);
+      alert('Admin password updated successfully.');
+      closeSettingsModal();
+    }
+
+    function resetToDefaultPassword() {
+      if (!confirm('Reset Admin password back to default (' + DEFAULT_ADMIN_PASSWORD + ')?')) return;
+      localStorage.removeItem('mwashumbe_admin_pass');
+      alert('Password reset back to: ' + DEFAULT_ADMIN_PASSWORD);
+      closeSettingsModal();
+    }
+
+    function exportTransactionsCSV() {
+      const rows = [['Date', 'Type', 'Category', 'Member ID', 'Payment Method', 'Description', 'Reference', 'Amount (KSh)', 'Fee (KSh)']];
+      window.transactions.forEach(t => rows.push([
+        t.date,
+        t.type,
+        `"${(t.category || '').replace(/"/g, '""')}"`,
+        `"${(t.memberId || '').replace(/"/g, '""')}"`,
+        `"${(t.paymentMethod || '').replace(/"/g, '""')}"`,
+        `"${(t.description || '').replace(/"/g, '""')}"`,
+        `"${(t.reference || '').replace(/"/g, '""')}"`,
+        t.amount,
+        t.fee || 0
+      ]));
+      const csvContent = 'data:text/csv;charset=utf-8,' + rows.map(e => e.join(',')).join('\n');
+      const link = document.createElement('a');
+      link.setAttribute('href', encodeURI(csvContent));
+      link.setAttribute('download', 'mwashumbe1_financial_ledger.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function exportMembersCSV() {
+      const rows = [['Date', 'Direction', 'Member ID', 'Member Name', 'Amount (KSh)', 'Payment Method', 'Description', 'Reference']];
+      window.memberPayments.forEach(m => rows.push([
+        m.date || '',
+        m.entryType || 'contribution',
+        `"${(m.memberId || '').replace(/"/g, '""')}"`,
+        `"${(m.fullName || '').replace(/"/g, '""')}"`,
+        m.amount || 0,
+        `"${(m.paymentMethod || '').replace(/"/g, '""')}"`,
+        `"${(m.description || '').replace(/"/g, '""')}"`,
+        `"${(m.reference || '').replace(/"/g, '""')}"`
+      ]));
+      const csvContent = 'data:text/csv;charset=utf-8,' + rows.map(e => e.join(',')).join('\n');
+      const link = document.createElement('a');
+      link.setAttribute('href', encodeURI(csvContent));
+      link.setAttribute('download', 'mwashumbe1_members_id_payment.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Initialize
+    const todayISO = new Date().toISOString().split('T')[0];
+    document.getElementById('txDate').value = todayISO;
+    document.getElementById('memDate').value = todayISO;
+    populateMemberDatalist();
+    renderApp();
+    renderMembers();
+  </script>
+</body>
+</html>
